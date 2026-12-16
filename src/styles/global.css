@@ -15,8 +15,8 @@
   --text-3: rgba(255, 255, 255, 0.58);
   --text-4: rgba(255, 255, 255, 0.4);
 
-  --font-sans: 'Karla Variable', 'Karla', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-sans: 'Karla', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
 
   --radius: 10px;
   --content: 72ch;
@@ -102,10 +102,11 @@ iframe {
 }
 
 .kicker {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   color: var(--red-soft);
 }
 

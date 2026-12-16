@@ -11,8 +11,6 @@
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
-    "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@fontsource-variable/karla": "^5.3.1",
     "astro": "^7.4.14"
   },
   "type": "module",
