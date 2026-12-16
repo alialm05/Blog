@@ -1,0 +1,143 @@
+---
+import { SITE } from '../site';
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a href="/" class="brand" aria-label="Blog home">
+      <span class="brand-name">Ali Almaamouri</span>
+      <span class="brand-slash">/</span>
+      <span class="brand-blog">blog</span>
+    </a>
+
+    <nav aria-label="Main">
+      <a href="/" class:list={{ active: path === '/' }}>Posts</a>
+      <a href="/tags/" class:list={{ active: path.startsWith('/tags') }}>Topics</a>
+      <a href={SITE.portfolio} class="out">Portfolio <span aria-hidden="true">↗</span></a>
+      <a href={SITE.github} class="icon" aria-label="GitHub" target="_blank" rel="noopener">
+        <span class="mask-icon" style="--icon: url('/icons/githubWhite.png'); --size: 20px" aria-hidden="true"></span>
+      </a>
+      <a href={SITE.linkedin} class="icon" aria-label="LinkedIn" target="_blank" rel="noopener">
+        <span class="mask-icon" style="--icon: url('/icons/linkdenWhite2.png'); --size: 19px" aria-hidden="true"></span>
+      </a>
+      <a href="/rss.xml" class="icon" aria-label="RSS feed">
+        <span class="mask-icon" style="--icon: url('/icons/rss.svg'); --size: 18px" aria-hidden="true"></span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(25, 24, 81, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--indigo-line);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 4rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .brand-slash {
+    color: var(--red);
+    font-weight: 400;
+  }
+
+  .brand-blog {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: var(--text-2);
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+  }
+
+  nav a {
+    position: relative;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-2);
+    transition: color 0.2s;
+  }
+
+  nav a:hover,
+  nav a.active {
+    color: var(--text);
+  }
+
+  nav a.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.45rem;
+    height: 2px;
+    background: var(--red);
+    border-radius: 2px;
+  }
+
+  nav a.icon {
+    display: grid;
+    place-items: center;
+    color: var(--text-3);
+  }
+
+  nav a.icon:hover {
+    color: var(--red-soft);
+  }
+
+  /* Image files used as a stencil: the shape comes from the file,
+     the color from the link's text color (currentColor). */
+  .mask-icon {
+    display: block;
+    width: var(--size, 18px);
+    height: var(--size, 18px);
+    background-color: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+  }
+
+  @media (max-width: 640px) {
+    .brand-name {
+      display: none;
+    }
+    .brand-slash {
+      display: none;
+    }
+    .brand-blog {
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    nav {
+      gap: 1rem;
+    }
+    nav a.out span {
+      display: none;
+    }
+  }
+</style>

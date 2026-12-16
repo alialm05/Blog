@@ -1,0 +1,141 @@
+---
+import { formatDate, readingTime, slugifyTag, type Post } from '../site';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ol class="posts">
+  {
+    posts.map((post) => (
+      <li>
+        <article class="post">
+          <div class="meta mono">
+            <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+            <span class="dot" aria-hidden="true">·</span>
+            <span>{readingTime(post.body)} min read</span>
+            {post.data.draft && <span class="draft">draft</span>}
+          </div>
+          <h2>
+            <a href={`/${post.id}/`}>{post.data.title}</a>
+          </h2>
+          <p class="desc">{post.data.description}</p>
+          {post.data.tags.length > 0 && (
+            <ul class="tags">
+              {post.data.tags.map((tag) => (
+                <li>
+                  <a class="tag" href={`/tags/${slugifyTag(tag)}/`}>
+                    {tag}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .posts {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .post {
+    position: relative;
+    padding: 1.5rem 1.6rem 1.4rem;
+    border: 1px solid var(--indigo-line);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(47, 45, 165, 0.16), rgba(18, 17, 61, 0.35));
+    transition: border-color 0.25s, transform 0.25s, background 0.25s;
+  }
+
+  .post::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 1.4rem;
+    bottom: 1.4rem;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--red);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .post:hover {
+    border-color: rgba(47, 45, 165, 0.95);
+    background: linear-gradient(180deg, rgba(47, 45, 165, 0.26), rgba(18, 17, 61, 0.4));
+    transform: translateY(-2px);
+  }
+
+  .post:hover::before {
+    opacity: 1;
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-3);
+  }
+
+  .draft {
+    margin-left: 0.4rem;
+    padding: 0 0.45rem;
+    border-radius: 4px;
+    background: var(--red);
+    color: #fff;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    margin-top: 0.45rem;
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  h2 a {
+    text-decoration: none;
+  }
+
+  /* Whole card is clickable */
+  h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .desc {
+    margin-top: 0.4rem;
+    color: var(--text-2);
+    max-width: 68ch;
+  }
+
+  .tags {
+    list-style: none;
+    padding: 0;
+    margin-top: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  /* Tag links sit above the card-wide link */
+  .tags a {
+    position: relative;
+    z-index: 1;
+  }
+</style>

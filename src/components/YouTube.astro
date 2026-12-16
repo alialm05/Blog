@@ -1,0 +1,16 @@
+---
+// Usage in an .mdx post:  <YouTube id="t6PmxqohdAE" title="PrivacyGuard demo" />
+interface Props {
+  id: string;
+  title?: string;
+}
+const { id, title = 'YouTube video' } = Astro.props;
+---
+
+<iframe
+  class="embed"
+  src={`https://www.youtube-nocookie.com/embed/${id}`}
+  title={title}
+  loading="lazy"
+  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowfullscreen></iframe>

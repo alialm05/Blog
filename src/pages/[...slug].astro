@@ -1,0 +1,337 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, getPosts, readingTime, slugifyTag, type Post } from '../site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
+const showToc = toc.length >= 3;
+const [category] = post.data.tags;
+---
+
+<BaseLayout title={post.data.title} description={post.data.description} type="article">
+  <article class:list={['wrap', 'layout', { 'has-toc': showToc }]}>
+    <header class="post-head">
+      <a href="/" class="back mono">&lt; All posts</a>
+      {category && <p class="kicker">{category}</p>}
+      <h1>{post.data.title}</h1>
+      <p class="desc">{post.data.description}</p>
+      <div class="meta mono">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{readingTime(post.body)} min read</span>
+        {post.data.updated && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>Updated {formatDate(post.data.updated)}</span>
+          </>
+        )}
+      </div>
+    </header>
+
+    {showToc && (
+      <aside class="toc" aria-label="On this page">
+        <p class="toc-title mono">On this page</p>
+        <ol>
+          {toc.map((h) => (
+            <li class={`d${h.depth}`}>
+              <a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a>
+            </li>
+          ))}
+        </ol>
+      </aside>
+    )}
+
+    <div class="prose body">
+      <Content />
+    </div>
+
+    <footer class="post-foot">
+      {post.data.tags.length > 0 && (
+        <ul class="tags">
+          {post.data.tags.map((tag) => (
+            <li><a class="tag" href={`/tags/${slugifyTag(tag)}/`}>{tag}</a></li>
+          ))}
+        </ul>
+      )}
+      <nav class="pager" aria-label="More posts">
+        {older ? (
+          <a href={`/${older.id}/`} class="prev">
+            <span class="mono">← Older</span>
+            <strong>{older.data.title}</strong>
+          </a>
+        ) : <span />}
+        {newer && (
+          <a href={`/${newer.id}/`} class="next">
+            <span class="mono">Newer →</span>
+            <strong>{newer.data.title}</strong>
+          </a>
+        )}
+      </nav>
+    </footer>
+  </article>
+</BaseLayout>
+
+<script>
+  // Copy buttons + language labels on code blocks
+  document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block';
+    pre.replaceWith(wrapper);
+    wrapper.appendChild(pre);
+
+    const lang = pre.dataset.language;
+    if (lang && lang !== 'plaintext' && lang !== 'text') {
+      const label = document.createElement('span');
+      label.className = 'code-lang';
+      label.textContent = lang;
+      wrapper.appendChild(label);
+    }
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-copy';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.innerText);
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+      } catch {
+        btn.textContent = 'Press Ctrl+C';
+      }
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1600);
+    });
+    wrapper.appendChild(btn);
+  });
+
+  // Highlight the current section in the table of contents
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('[data-toc]').forEach((a) => {
+    links.set(a.dataset.toc!, a);
+  });
+  if (links.size) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          links.forEach((a) => a.classList.remove('current'));
+          links.get(entry.target.id)?.classList.add('current');
+        }
+      },
+      { rootMargin: '-15% 0px -75% 0px' },
+    );
+    links.forEach((_, id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  }
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--content));
+    column-gap: 4rem;
+    justify-content: center;
+    padding-top: 3.5rem;
+  }
+
+  .layout.has-toc {
+    grid-template-columns: minmax(0, var(--content)) 220px;
+    grid-template-areas:
+      'head .'
+      'body toc'
+      'foot .';
+  }
+
+  .has-toc .post-head { grid-area: head; }
+  .has-toc .body { grid-area: body; }
+  .has-toc .toc { grid-area: toc; }
+  .has-toc .post-foot { grid-area: foot; }
+
+  .back {
+    display: inline-block;
+    margin-bottom: 2rem;
+    color: var(--text-3);
+    text-decoration: none;
+  }
+
+  .back:hover {
+    color: var(--red-soft);
+  }
+
+  h1 {
+    margin-top: 0.7rem;
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+
+  .desc {
+    margin-top: 1rem;
+    font-size: 1.2rem;
+    color: var(--text-2);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.4rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--indigo-line);
+    color: var(--text-3);
+  }
+
+  .body {
+    padding-top: 2.25rem;
+  }
+
+  /* The first h2 doesn't need a divider right under the header */
+  .body :global(> h2:first-child) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .toc {
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+    margin-top: 2.25rem;
+    max-height: calc(100vh - 8rem);
+    overflow-y: auto;
+    font-size: 0.88rem;
+    border-left: 1px solid var(--indigo-line);
+    padding-left: 1rem;
+  }
+
+  .toc-title {
+    color: var(--text-4);
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.6rem;
+  }
+
+  .toc ol {
+    list-style: none;
+    padding: 0;
+  }
+
+  .toc li {
+    line-height: 1.35;
+    margin-bottom: 0.5rem;
+  }
+
+  .toc .d3 {
+    padding-left: 0.85rem;
+    font-size: 0.82rem;
+  }
+
+  .toc a {
+    color: var(--text-3);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .toc a:hover {
+    color: var(--text);
+  }
+
+  .toc a.current {
+    color: #fff;
+    box-shadow: -1rem 0 0 -0.85rem var(--red);
+  }
+
+  .post-foot {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--indigo-line);
+  }
+
+  .tags {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--indigo-line);
+    border-radius: var(--radius);
+    background: var(--indigo-soft);
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+
+  .pager a:hover {
+    border-color: var(--red);
+  }
+
+  .pager .mono {
+    color: var(--text-3);
+  }
+
+  .pager strong {
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .pager .next {
+    text-align: right;
+    grid-column: 2;
+  }
+
+  @media (max-width: 1100px) {
+    .layout.has-toc {
+      grid-template-columns: minmax(0, var(--content));
+      grid-template-areas: 'head' 'body' 'foot';
+    }
+    .toc {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .pager .next {
+      grid-column: 1;
+    }
+  }
+</style>

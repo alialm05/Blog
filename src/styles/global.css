@@ -1,0 +1,348 @@
+/* Colors carried over from alialmaamouri.com; layout and type are new. */
+:root {
+  --navy-900: #12113d;
+  --navy-800: #191851;
+  --navy-700: #1d1c69;
+  --navy-600: #28286e;
+  --indigo: #2f2da5;
+  --indigo-soft: #2f2da546;
+  --indigo-line: #2f2da5a8;
+  --red: #d11616;
+  --red-soft: #ff4d4d;
+
+  --text: #ffffff;
+  --text-2: rgba(255, 255, 255, 0.82);
+  --text-3: rgba(255, 255, 255, 0.58);
+  --text-4: rgba(255, 255, 255, 0.4);
+
+  --font-sans: 'Karla Variable', 'Karla', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --radius: 10px;
+  --content: 72ch;
+  --page: 1160px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  background: var(--navy-800);
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--text-2);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Page backdrop: pinned to the viewport so it doesn't band on long pages */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(47, 45, 165, 0.45), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(209, 22, 22, 0.08), transparent 60%),
+    linear-gradient(180deg, var(--navy-800) 0%, var(--navy-600) 100%);
+}
+
+main {
+  flex: 1;
+}
+
+a {
+  color: inherit;
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
+  display: block;
+}
+
+::selection {
+  background: var(--red);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--red-soft);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.wrap {
+  width: min(100% - 2.5rem, var(--page));
+  margin-inline: auto;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--red-soft);
+}
+
+/* Tag chips */
+.tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--indigo-line);
+  border-radius: 999px;
+  background: var(--indigo-soft);
+  color: var(--text-2);
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+a.tag:hover {
+  border-color: var(--red);
+  color: #fff;
+}
+
+.tag.is-active {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+/* ---------- Article typography ---------- */
+.prose {
+  max-width: var(--content);
+  color: var(--text-2);
+}
+
+.prose > * + * {
+  margin-top: 1.25em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  color: var(--text);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.prose h2 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  margin-top: 2.8em;
+  padding-top: 1.4em;
+  border-top: 1px solid var(--indigo-line);
+}
+
+.prose h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-top: 2em;
+}
+
+.prose h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-top: 1.6em;
+  color: var(--text-2);
+}
+
+.prose h2 + *,
+.prose h3 + *,
+.prose h4 + * {
+  margin-top: 0.75em;
+}
+
+.prose a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.prose a:hover {
+  color: var(--red-soft);
+}
+
+.prose strong {
+  color: var(--text);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--red-soft);
+}
+
+.prose hr {
+  border: 0;
+  height: 1px;
+  background: var(--indigo-line);
+  margin-block: 2.5em;
+}
+
+.prose blockquote {
+  border-left: 3px solid var(--red);
+  padding: 0.6em 1.1em;
+  background: var(--indigo-soft);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--text-2);
+}
+
+.prose small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-3);
+  margin-top: 0.4em;
+}
+
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.12em 0.4em;
+  border-radius: 5px;
+  background: var(--indigo-soft);
+  border: 1px solid var(--indigo-line);
+  color: #fff;
+  word-break: break-word;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.prose th,
+.prose td {
+  text-align: left;
+  padding: 0.55em 0.8em;
+  border-bottom: 1px solid var(--indigo-line);
+}
+
+.prose th {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.prose img,
+.prose video,
+.prose iframe {
+  border-radius: var(--radius);
+  border: 1px solid var(--indigo-line);
+}
+
+/* Code blocks (Shiki) */
+.code-block {
+  position: relative;
+  margin-top: 1.25em;
+}
+
+.prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.65;
+  padding: 2.4rem 1.15rem 1.1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--indigo-line);
+  background-color: rgba(12, 11, 44, 0.85) !important;
+  overflow-x: auto;
+  tab-size: 4;
+}
+
+.code-block > pre {
+  margin: 0;
+}
+
+.code-lang {
+  position: absolute;
+  top: 0.55rem;
+  left: 1.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-4);
+  pointer-events: none;
+}
+
+.code-copy {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0.2rem 0.55rem;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.code-copy:hover {
+  color: #fff;
+  border-color: var(--indigo-line);
+  background: var(--indigo-soft);
+}
+
+.code-copy.copied {
+  color: #7ee787;
+}
+
+/* Embeds used in project posts */
+.embed {
+  aspect-ratio: 16 / 9;
+  background: var(--navy-900);
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition: none !important;
+  }
+}

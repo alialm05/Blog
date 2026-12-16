@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, slugifyTag, type Post } from '../../site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+  return tags.map((tag) => ({
+    params: { tag: slugifyTag(tag) },
+    props: { tag, posts: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: Post[];
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={tag} description={`Posts about ${tag}.`}>
+  <section class="wrap page">
+    <a href="/tags/" class="back mono">← All topics</a>
+    <p class="kicker">Topic</p>
+    <h1>{tag}</h1>
+    <p class="count">{posts.length} {posts.length === 1 ? 'post' : 'posts'}</p>
+    <PostList posts={posts} />
+  </section>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-top: 3.5rem;
+    max-width: min(100% - 2.5rem, 900px);
+  }
+
+  .back {
+    display: inline-block;
+    margin-bottom: 2rem;
+    color: var(--text-3);
+    text-decoration: none;
+  }
+
+  .back:hover {
+    color: var(--red-soft);
+  }
+
+  h1 {
+    margin-top: 0.7rem;
+    font-size: clamp(2rem, 4.5vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .count {
+    margin: 0.4rem 0 2rem;
+    color: var(--text-3);
+  }
+</style>

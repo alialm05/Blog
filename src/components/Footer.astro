@@ -1,0 +1,49 @@
+---
+import { SITE } from '../site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap row">
+    <p>© {year} {SITE.name}</p>
+    <p class="links">
+      <a href={SITE.portfolio}>Portfolio</a>
+      <a href={SITE.github} target="_blank" rel="noopener">GitHub</a>
+      <a href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      <a href="/rss.xml">RSS</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 6rem;
+    border-top: 1px solid var(--indigo-line);
+    background: rgba(18, 17, 61, 0.55);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.75rem;
+    font-size: 0.9rem;
+    color: var(--text-3);
+  }
+
+  .links {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  a {
+    text-decoration: none;
+    color: var(--text-3);
+    transition: color 0.2s;
+  }
+
+  a:hover {
+    color: var(--red-soft);
+  }
+</style>
