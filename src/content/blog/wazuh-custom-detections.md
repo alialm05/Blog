@@ -3,6 +3,9 @@ title: "Teaching Wazuh to Read Cisco Logs: Custom Decoders, Rules and a Trusted 
 description: How I built custom Wazuh detections for failed logins, brute force, SSH access from untrusted IPs and port-security violations on Cisco IOS and EXOS switches.
 date: 2026-12-07
 tags: [Detection Engineering, Wazuh, Cisco]
+cover: /icons/logo.webp
+coverAlt: Wazuh logo
+ogImage: /images/og/wazuh-custom-detections.png
 ---
 
 Point your network switches at Wazuh and you'll get syslog flowing in almost immediately. Getting useful alerts out of it is a different story. A failed login on a core switch can land as a generic event, or not get decoded at all, and you won't find out until you go looking for it.

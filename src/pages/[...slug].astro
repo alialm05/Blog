@@ -24,7 +24,12 @@ const showToc = toc.length >= 3;
 const [category] = post.data.tags;
 ---
 
-<BaseLayout title={post.data.title} description={post.data.description} type="article">
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  image={post.data.ogImage ?? post.data.cover}
+>
   <article class:list={['wrap', 'layout', { 'has-toc': showToc }]}>
     <header class="post-head">
       <a href="/" class="back mono">&lt; All posts</a>
@@ -43,6 +48,12 @@ const [category] = post.data.tags;
         )}
       </div>
     </header>
+
+    {post.data.cover && (
+      <figure class="cover">
+        <img src={post.data.cover} alt={post.data.coverAlt} loading="eager" decoding="async" />
+      </figure>
+    )}
 
     {showToc && (
       <aside class="toc" aria-label="On this page">
@@ -159,11 +170,13 @@ const [category] = post.data.tags;
     grid-template-columns: minmax(0, var(--content)) 220px;
     grid-template-areas:
       'head .'
+      'cover .'
       'body toc'
       'foot .';
   }
 
   .has-toc .post-head { grid-area: head; }
+  .has-toc .cover { grid-area: cover; }
   .has-toc .body { grid-area: body; }
   .has-toc .toc { grid-area: toc; }
   .has-toc .post-foot { grid-area: foot; }
@@ -206,6 +219,31 @@ const [category] = post.data.tags;
 
   .body {
     padding-top: 2.25rem;
+  }
+
+  .cover {
+    margin-top: 2rem;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 21 / 8;
+    padding: 2rem 3rem;
+    border: 1px solid var(--indigo-line);
+    border-radius: 14px;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .cover img {
+    width: min(70%, 440px);
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  @media (max-width: 560px) {
+    .cover {
+      padding: 1.25rem 1.5rem;
+    }
   }
 
   /* The first h2 doesn't need a divider right under the header */
@@ -319,7 +357,7 @@ const [category] = post.data.tags;
   @media (max-width: 1100px) {
     .layout.has-toc {
       grid-template-columns: minmax(0, var(--content));
-      grid-template-areas: 'head' 'body' 'foot';
+      grid-template-areas: 'head' 'cover' 'body' 'foot';
     }
     .toc {
       display: none;

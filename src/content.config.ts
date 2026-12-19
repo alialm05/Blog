@@ -11,6 +11,12 @@ const blog = defineCollection({
     updated: z.coerce.date().optional(),
     // First tag is shown as the post's category.
     tags: z.array(z.string()).default([]),
+    // Optional banner shown under the title, e.g. /icons/logo.webp
+    cover: z.string().optional(),
+    coverAlt: z.string().default(''),
+    // Optional link-preview image (1200x630 PNG/JPG works everywhere).
+    // Falls back to `cover` when not set.
+    ogImage: z.string().optional(),
     // Set to true to hide a post from the site while you work on it.
     draft: z.boolean().default(false),
   }),
